@@ -3,7 +3,7 @@ import { cache } from "react";
 import { fetchSanity } from "@/sanity/client";
 import * as q from "@/sanity/queries";
 import * as d from "@/content/defaults";
-import type { AboutPage, BlogPage, BlogPost, Doctor, Faqs, Gallery, Homepage, Reviews, Section, Settings, Treatment } from "./types";
+import type { AboutPage, BlogPage, BlogPost, Doctor, Faqs, Gallery, Homepage, MagazineCase, MagazinePage, Reviews, Section, Settings, Treatment } from "./types";
 
 /** Uses the Sanity value unless it is missing or blank, then the default. */
 function merge<T extends object>(fallback: T, doc: Partial<T> | null | undefined): T {
@@ -45,8 +45,10 @@ function withNewSections(sections: Section[]): Section[] {
 
 export const getHomepage = cache(async (): Promise<Homepage> => {
   const doc = await fetchSanity<Partial<Homepage>>(q.homepageQuery);
+  const hero = merge(d.defaultHomepage.hero, doc?.hero);
+  if (!hero.slides?.length) hero.slides = d.defaultHomepage.hero.slides;
   return {
-    hero: merge(d.defaultHomepage.hero, doc?.hero),
+    hero,
     sections: doc?.sections?.length ? withNewSections(doc.sections) : d.defaultHomepage.sections,
     seo: doc?.seo ?? null,
   };
@@ -102,4 +104,17 @@ export const getPost = cache(async (slug: string): Promise<BlogPost | null> => {
   const doc = await fetchSanity<BlogPost>(q.blogPostQuery, { slug });
   if (doc) return doc;
   return d.defaultBlogPosts.find((p) => p.slug === slug) ?? null;
+});
+
+export const getMagazinePage = cache(async (): Promise<MagazinePage> => merge(d.defaultMagazinePage, await fetchSanity<Partial<MagazinePage>>(q.magazinePageQuery)));
+
+/**
+ * Stories with the patient's permission ticked, in order. The starter stories show only while there
+ * is not a single story document in Sanity, so unticking permission on every story empties the
+ * magazine instead of bringing the samples back.
+ */
+export const getMagazineCases = cache(async (): Promise<MagazineCase[]> => {
+  const res = await fetchSanity<{ total: number; cases: (MagazineCase & { treatmentTitle?: string | null })[] }>(q.diaryCasesQuery);
+  if (!res || res.total === 0) return d.defaultMagazineCases;
+  return res.cases.map((c) => ({ ...c, treatmentLabel: c.treatmentLabel || c.treatmentTitle || null }));
 });

@@ -1,7 +1,8 @@
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { getSettings, getTreatments } from "@/lib/content";
+import { getMagazinePage, getSettings, getTreatments } from "@/lib/content";
+import { buildNav } from "@/lib/nav";
 import { clinicJsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/utils";
 import { Providers } from "@/components/providers";
@@ -23,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#081734" };
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const [settings, treatments] = await Promise.all([getSettings(), getTreatments()]);
+  const [settings, treatments, magazine] = await Promise.all([getSettings(), getTreatments(), getMagazinePage()]);
+  const nav = buildNav(magazine.navLabel);
 
   return (
     <Providers>
@@ -31,11 +33,11 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         Skip to content
       </a>
       {settings.notice?.enabled && <NoticeBar text={settings.notice.text} />}
-      <Header name={settings.clinicName} logo={settings.logo} phone={settings.phone} />
-      <main id="main" className="-mt-[76px]">
+      <Header name={settings.clinicName} logo={settings.logo} logoLight={settings.logoLight} phone={settings.phone} nav={nav} />
+      <main id="main" className="-mt-[84px]">
         {children}
       </main>
-      <Footer settings={settings} treatments={treatments} />
+      <Footer settings={settings} treatments={treatments} nav={nav} />
       <MobileBar phone={settings.phone} whatsapp={settings.whatsapp} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicJsonLd(settings)).replace(/</g, "\\u003c") }} />
     </Providers>

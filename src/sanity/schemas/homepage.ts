@@ -44,26 +44,18 @@ export const homepage = defineType({
     defineField({
       name: "hero",
       title: "Top banner",
+      description: "Everything in the banner at the top of the home page: the slides (heading, text, photo, button), the numbers strip, and the small video on the first slide.",
       type: "object",
       group: "hero",
       fields: [
-        defineField({ name: "eyebrow", title: "Small line above the heading", type: "string" }),
-        defineField({ name: "title", title: "Heading", type: "string", validation: (r) => r.required().max(90) }),
-        defineField({
-          name: "highlight",
-          title: "Word(s) to colour in the heading",
-          type: "string",
-          description: "Must appear exactly in the heading, e.g. \"gentle\".",
-        }),
-        defineField({ name: "text", title: "Text under the heading", type: "text", rows: 3 }),
-        defineField({ name: "image", title: "Main photo (used when there are no slides)", type: "photo" }),
         defineField({ name: "video", title: "Small video card on the first slide (optional, plays silently)", description: "Use the caption for the label, e.g. \"Laser dentistry\".", type: "videoClip" }),
         defineField({ name: "bookLabel", title: "Booking button text", type: "string", initialValue: "Book on WhatsApp" }),
         defineField({
           name: "slides",
           title: "Slides",
-          description: "The banner slides from one to the next. Leave empty to show a single slide made from the fields above.",
+          description: "The big banner at the top of the home page. Slides change every few seconds. Add, edit, reorder or remove slides here, then Publish.",
           type: "array",
+          validation: (r) => r.required().min(1),
           of: [
             defineArrayMember({
               type: "object",

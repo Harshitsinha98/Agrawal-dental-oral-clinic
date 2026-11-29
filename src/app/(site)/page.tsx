@@ -254,7 +254,7 @@ export default async function HomePage() {
         );
 
       case "ctaSection":
-        return <Cta key={section._key} heading={section.heading} intro={section.intro} buttonLabel={section.buttonLabel} phone={settings.phone} image={hasImg(home.hero.image) ? home.hero.image : photo("doctors-consultation-desk")} />;
+        return <Cta key={section._key} heading={section.heading} intro={section.intro} buttonLabel={section.buttonLabel} phone={settings.phone} image={hasImg(home.hero.slides?.[0]?.image) ? home.hero.slides?.[0]?.image : photo("doctors-consultation-desk")} />;
 
       default:
         return null;

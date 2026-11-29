@@ -27,6 +27,8 @@ npm run build
 | Treatments | One document per treatment page: summary, photo, steps, aftercare, FAQs, SEO |
 | Doctors | Photo, degrees, speciality, experience, bio |
 | Gallery & before/after | Photos with categories (drag to reorder), before/after pairs (only shown when "patient has given permission" is ticked) |
+| Magazine stories (patient diaries) | One document per story in the "Muskaan" magazine: before and after photos, the patient's diary entries, a note from the clinic, a highlight quote, and a "patient has given written permission" tick. Stories without the tick never show |
+| Magazine (cover & texts) | The magazine's name in the menu, the cover, contents heading, editor's note and back cover |
 | Blog posts | One document per article: title, page address, summary, cover photo, category, date, author (optional), related treatment, and the article itself (headings, lists, quotes, photos) |
 | Blog page | Heading, intro and banner photo of `/blog` |
 | Patient reviews, Questions | As named |
@@ -51,6 +53,8 @@ npm run build
 | `src/components/ui/` | Buttons, icons, motion helpers, image component |
 | `src/components/fx/` | Animated effects (aurora, word rotate, marquee, tilt card, timeline, text reveal, border beam), adapted from 21st.dev / Aceternity UI / Magic UI patterns and built on Motion |
 | `src/app/(site)/blog/` | Blog list and article pages |
+| `src/app/(site)/magazine/` and `src/components/magazine/` | The "Muskaan" magazine: a pinned book whose pages turn as you scroll |
+| `public/brand/` | The clinic logo cut out from the clinic's artwork (dark and white versions, and one with the tagline) |
 | `src/content/photos.ts` | The bundled clinic photo library with descriptions and blur placeholders |
 | `.kiro/steering/ui-ux-pro-max/` | UI/UX Pro Max design skill (installed with `npx uipro-cli init --ai kiro`) |
 
@@ -67,6 +71,14 @@ npm run build
    Without the webhook, pages still refresh on their own every 10 minutes.
 5. **Invite the doctor:** sanity.io/manage → Members → Invite, role Administrator. She logs in at `/studio` with Google or email + password.
 
+## The magazine ("Muskaan")
+
+`/magazine` is a book that stays in the middle of the screen while the visitor scrolls, and the scroll turns its pages: cover, contents, editor's note, then four pages per story (diary before, before photo, after photo, diary after), then the back cover. Phones show one page at a time. The Prev/Next buttons, the arrow keys and the contents page all turn pages too, and with "reduce motion" the pages are laid out one after another.
+
+Everything is edited in Studio: **Magazine (cover & texts)** for the cover and fixed pages, **Magazine stories** to add, change or reorder stories. Menu name: Magazine → Name in the menu.
+
+**The five starter stories use the clinic's own before/after photos with sample diary text.** Replace each with the patient's real words, and tick "Patient has given written permission", before the site goes live. Once any story exists in Sanity the samples never show again.
+
 ## Still to confirm with the clinic
 
 Search for `CONFIRM` in `src/content/defaults.ts`. Doctors, degrees, phone numbers, email, address and timings come from the clinic's signboard and "Know your doctor" brochure.
@@ -74,6 +86,7 @@ Search for `CONFIRM` in `src/content/defaults.ts`. Doctors, degrees, phone numbe
 - Which number takes **WhatsApp bookings** (9424619777 is used for now)
 - Dental council registration numbers
 - The sterilisation steps shown on the home page
-- Patient permission for the video reviews before going live
+- Patient permission for the video reviews and for every before/after photo in the magazine, and their real diary words in place of the sample text
+- Whether each before/after pair in the magazine really is one patient (the implants pair was matched by eye)
 - Logo file (a typeset wordmark with a red tooth mark is used until then)
 - Final domain for `NEXT_PUBLIC_SITE_URL`

@@ -11,6 +11,7 @@ import { structureTool, type StructureResolver } from "sanity/structure";
 import { ActivityIcon } from "@sanity/icons/Activity";
 import { UsersIcon } from "@sanity/icons/Users";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
+import { BookIcon } from "@sanity/icons/Book";
 import { apiVersion, dataset, projectId, studioBasePath } from "./src/sanity/env";
 import { schemaTypes, singletonTypes } from "./src/sanity/schemas";
 
@@ -30,6 +31,9 @@ const structure: StructureResolver = (S) => {
       S.divider(),
       S.documentTypeListItem("blogPost").title("Blog posts").icon(DocumentTextIcon).child(S.documentTypeList("blogPost").title("Blog posts").defaultOrdering([{ field: "publishedAt", direction: "desc" }])),
       single("blogPage", "Blog page (heading & intro)"),
+      S.divider(),
+      S.documentTypeListItem("diaryCase").title("Magazine stories (patient diaries)").icon(BookIcon).child(S.documentTypeList("diaryCase").title("Magazine stories").defaultOrdering([{ field: "order", direction: "asc" }])),
+      single("magazinePage", "Magazine (cover & texts)"),
       S.divider(),
       single("gallery", "Gallery & before/after"),
       single("reviews", "Patient reviews"),

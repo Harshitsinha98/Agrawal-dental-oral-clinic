@@ -6,9 +6,9 @@ import { formatPhone, telHref, waHref } from "@/lib/utils";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon, YouTubeIcon } from "@/components/ui/icons";
 import { Aurora } from "@/components/fx/aurora";
 import { Logo } from "./logo";
-import { NAV } from "@/lib/nav";
+import type { NavItem } from "@/lib/nav";
 
-export function Footer({ settings, treatments }: { settings: Settings; treatments: Treatment[] }) {
+export function Footer({ settings, treatments, nav }: { settings: Settings; treatments: Treatment[]; nav: NavItem[] }) {
   const s = settings;
   const social = [
     { href: s.instagram, label: "Instagram", Icon: InstagramIcon },
@@ -49,7 +49,7 @@ export function Footer({ settings, treatments }: { settings: Settings; treatment
 
       <div className="container-page mt-14 grid gap-12 border-t border-white/10 pt-14 md:grid-cols-12">
         <div className="md:col-span-4">
-          <Logo logo={s.logo} name={s.clinicName} invert />
+          <Logo logo={s.logo} logoLight={s.logoLight} name={s.clinicName} invert className="h-14" />
           {s.tagline && <p className="mt-5 max-w-xs leading-relaxed text-white/60">{s.tagline}</p>}
           {social.length > 0 && (
             <ul className="mt-6 flex gap-2">
@@ -68,7 +68,7 @@ export function Footer({ settings, treatments }: { settings: Settings; treatment
           <div>
             <h2 className="eyebrow text-gold-300">Clinic</h2>
             <ul className="mt-5 space-y-2.5 text-[0.9375rem]">
-              {NAV.slice(1).map((n) => (
+              {nav.slice(1).map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} className="transition-colors hover:text-white">
                     {n.label}

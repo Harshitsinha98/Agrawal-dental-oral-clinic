@@ -5,7 +5,7 @@ const IMG = `{..., asset->{_id, url, metadata{lqip, dimensions}}}`;
 const SEO = `seo{title, description, image${IMG}}`;
 const VIDEO = `{_key, name, caption, "url": file.asset->url, poster${IMG}}`;
 
-export const settingsQuery = defineQuery(`*[_id == "settings"][0]{..., logo${IMG}, pageImages{treatments${IMG}, gallery${IMG}, reviews${IMG}, contact${IMG}, book${IMG}}, ${SEO}}`);
+export const settingsQuery = defineQuery(`*[_id == "settings"][0]{..., logo${IMG}, logoLight${IMG}, pageImages{treatments${IMG}, gallery${IMG}, reviews${IMG}, contact${IMG}, book${IMG}}, ${SEO}}`);
 
 export const homepageQuery = defineQuery(`*[_id == "homepage"][0]{
   hero{..., image${IMG}, video${VIDEO}, slides[]{..., image${IMG}}},
@@ -49,5 +49,11 @@ export const blogPostsQuery = defineQuery(`*[_type == "blogPost" && defined(slug
 export const blogPostQuery = defineQuery(`*[_type == "blogPost" && slug.current == $slug][0]{..., "slug": slug.current, "treatmentSlug": treatment->slug.current, cover${IMG}, "author": author->{name, role, photo${IMG}}, ${POST_BODY}, ${SEO}}`);
 
 export const blogPageQuery = defineQuery(`*[_id == "blogPage"][0]{..., image${IMG}, ${SEO}}`);
+
+export const magazinePageQuery = defineQuery(`*[_id == "magazinePage"][0]{..., coverImage${IMG}, ${SEO}}`);
+
+export const diaryCasesQuery = defineQuery(
+  `{"total": count(*[_type == "diaryCase"]), "cases": *[_type == "diaryCase" && consent == true] | order(coalesce(order, 99) asc, _createdAt asc){..., "treatmentSlug": treatment->slug.current, "treatmentTitle": treatment->title, beforeImage${IMG}, afterImage${IMG}}}`,
+);
 
 export const faqsQuery = defineQuery(`*[_id == "faqs"][0]{heading, items}`);
