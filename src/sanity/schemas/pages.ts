@@ -166,3 +166,35 @@ export const blogPage = defineType({
   ],
   preview: { prepare: () => ({ title: "Blog page" }) },
 });
+
+export const magazinePage = defineType({
+  name: "magazinePage",
+  title: "Magazine",
+  type: "document",
+  icon: BookIcon,
+  groups: [
+    { name: "cover", title: "Cover & menu", default: true },
+    { name: "inside", title: "Inside pages" },
+    { name: "back", title: "Back cover" },
+    { name: "seo", title: "SEO" },
+  ],
+  fields: [
+    defineField({ name: "navLabel", title: "Name in the menu", description: "The word shown in the top menu and footer, e.g. Muskaan.", type: "string", group: "cover", validation: (r) => r.required().max(18) }),
+    defineField({ name: "title", title: "Magazine name (on the cover)", type: "string", group: "cover", validation: (r) => r.required() }),
+    defineField({ name: "subtitle", title: "Line under the name", type: "string", group: "cover" }),
+    defineField({ name: "issue", title: "Issue line", description: "e.g. Issue 01 · Winter 2026", type: "string", group: "cover" }),
+    defineField({ name: "coverImage", title: "Cover photo", type: "photo", group: "cover" }),
+    defineField({ name: "coverLine", title: "Line at the bottom of the cover", type: "string", group: "cover" }),
+    defineField({ name: "hint", title: "Small hint above the book", description: "e.g. Scroll to turn the pages", type: "string", group: "cover" }),
+    defineField({ name: "contentsHeading", title: "Contents page heading", type: "string", group: "inside" }),
+    defineField({ name: "editorHeading", title: "Editor's note heading", type: "string", group: "inside" }),
+    defineField({ name: "editorNote", title: "Editor's note", type: "text", rows: 8, group: "inside" }),
+    defineField({ name: "editorSignature", title: "Signed by", type: "string", group: "inside" }),
+    defineField({ name: "backHeading", title: "Heading", type: "string", group: "back" }),
+    defineField({ name: "backText", title: "Text", type: "text", rows: 3, group: "back" }),
+    defineField({ name: "backButton", title: "Button text", type: "string", group: "back" }),
+    defineField({ name: "disclaimer", title: "Small print", type: "text", rows: 2, group: "back" }),
+    defineField({ name: "seo", title: "Google preview", type: "seo", group: "seo" }),
+  ],
+  preview: { prepare: () => ({ title: "Magazine (cover & texts)" }) },
+});

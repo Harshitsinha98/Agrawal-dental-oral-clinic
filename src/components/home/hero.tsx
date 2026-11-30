@@ -4,7 +4,7 @@
  * Home banner in the style of large clinic chains: a light slider (text on the left,
  * photo on the right) that moves to the next slide every few seconds, with arrows and
  * dots, and a strip of numbers underneath. Every slide, button and number comes from
- * Sanity (Home page → Top banner). Autoplay pauses on hover and for visitors who prefer
+ * Sanity (Home page → Top banner → Slides). Autoplay pauses on hover and for visitors who prefer
  * reduced motion.
  */
 
@@ -44,9 +44,7 @@ type Props = {
 };
 
 export function Hero({ hero, hours, phone, rating, reviewCount }: Props) {
-  const slides: HeroSlide[] = hero.slides?.length
-    ? hero.slides
-    : [{ eyebrow: hero.eyebrow, title: hero.title, highlight: hero.highlight, text: hero.text, image: hero.image }];
+  const slides: HeroSlide[] = hero.slides ?? [];
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
   const [paused, setPaused] = useState(false);
@@ -66,7 +64,8 @@ export function Hero({ hero, hours, phone, rating, reviewCount }: Props) {
     return () => clearTimeout(id);
   }, [index, paused, reduce, go, slides.length]);
 
-  const slide = slides[index];
+  const slide = slides[index % Math.max(slides.length, 1)];
+  if (!slide) return null;
   const video = index === 0 && hero.video?.url ? hero.video : null;
 
   return (
@@ -199,10 +198,10 @@ export function Hero({ hero, hours, phone, rating, reviewCount }: Props) {
 
           {slides.length > 1 && (
             <>
-              <button type="button" onClick={() => go(-1)} aria-label="Previous slide" className="absolute left-3 top-[30%] z-20 grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow-soft ring-1 ring-line transition hover:bg-brand-950 hover:text-white lg:top-1/2 lg:-translate-y-1/2">
+              <button type="button" onClick={() => go(-1)} aria-label="Previous slide" className="absolute left-3 top-[15%] z-20 sm:top-[24%] grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow-soft ring-1 ring-line transition hover:bg-brand-950 hover:text-white lg:top-1/2 lg:-translate-y-1/2">
                 <ChevronLeft className="size-5" />
               </button>
-              <button type="button" onClick={() => go(1)} aria-label="Next slide" className="absolute right-3 top-[30%] z-20 grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow-soft ring-1 ring-line transition hover:bg-brand-950 hover:text-white lg:top-1/2 lg:-translate-y-1/2">
+              <button type="button" onClick={() => go(1)} aria-label="Next slide" className="absolute right-3 top-[15%] z-20 sm:top-[24%] grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow-soft ring-1 ring-line transition hover:bg-brand-950 hover:text-white lg:top-1/2 lg:-translate-y-1/2">
                 <ChevronRight className="size-5" />
               </button>
               <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2 lg:left-14 lg:translate-x-0">

@@ -8,7 +8,7 @@
  * CONFIRM still needs checking with the clinic.
  */
 
-import type { AboutPage, BlogPage, BlogPost, Doctor, Faqs, Gallery, Homepage, Reviews, Settings, Treatment } from "@/lib/types";
+import type { AboutPage, BlogPage, BlogPost, Doctor, Faqs, Gallery, Homepage, MagazineCase, MagazinePage, Reviews, Settings, Treatment } from "@/lib/types";
 import type { PortableTextBlock } from "next-sanity";
 import { photo, photos } from "./photos";
 
@@ -32,6 +32,8 @@ const evening = { from: "17:00", to: "21:00" };
 export const defaultSettings: Settings = {
   clinicName: "Agrawal Dental & Oral Care",
   shortName: "Agrawal Dental",
+  logo: { local: { src: "/brand/agrawal-dental-logo.png", width: 1984, height: 739 } },
+  logoLight: { local: { src: "/brand/agrawal-dental-logo-light.png", width: 1984, height: 739 } },
   tagline: "Specialist gum, implant and oral medicine care in Bhopal, from two MDS doctors trained at KGMC Lucknow.",
   address: "A-13, New Minal Residency, Gate No. 3 Main Road, Ayodhya Bypass Road, Bhopal, Madhya Pradesh 462023",
   landmark: "Near Gate No. 3, New Minal Residency",
@@ -420,11 +422,6 @@ export const defaultDoctors: Doctor[] = [
 
 export const defaultHomepage: Homepage = {
   hero: {
-    eyebrow: "New Minal Residency, Bhopal",
-    title: "Specialist dental care, with the gentleness of family.",
-    highlight: "gentleness of family",
-    text: "Two MDS specialists from KGMC Lucknow under one roof: Dr. Neeraj Agrawal for gums and implants, Dr. Kavita Agrawal for oral medicine and oral cancer detection.",
-    image: photo("doctors-consultation-desk"),
     video: { url: "/videos/laser-treatment.mp4", poster: photo("laser-treatment"), caption: "Laser dentistry" },
     bookLabel: "Book on WhatsApp",
     slides: [
@@ -940,5 +937,136 @@ Once plaque hardens into tartar, no amount of brushing removes it. A cleaning at
 
 ${disclaimer}
 `),
+  },
+];
+
+export const defaultMagazinePage: MagazinePage = {
+  navLabel: "Muskaan",
+  title: "Muskaan",
+  subtitle: "The Smile Diaries",
+  issue: "Issue 01 · Winter 2026",
+  coverImage: photo("smile-therapy-wall"),
+  coverLine: "Real patients. Real diaries. Before & after.",
+  hint: "Scroll to turn the pages",
+  contentsHeading: "Inside this issue",
+  editorHeading: "From the editors' desk",
+  editorNote:
+    "Every smile has a story: a day it was hidden, and a day it came back.\n\nThese pages are patient diaries. Each one is written before treatment and again afterwards, next to the photographs taken at the clinic, so the next person who is worried knows what to expect.\n\nTurn the page, and take your time.",
+  editorSignature: "The team at Agrawal Dental & Oral Care",
+  backHeading: "Your story could be on the next page.",
+  backText: "Tell us what's bothering you. We'll examine, explain the options and the cost, and only then begin.",
+  backButton: "Book a visit",
+  disclaimer: "Patient names are shortened for privacy. Results differ from person to person, and every treatment is planned after an examination.",
+};
+
+/**
+ * Starter stories so the magazine is not empty. The photos are the clinic's own before/after
+ * photos; the diary words are sample text. Replace each story with the patient's real words, with
+ * their written permission, in Studio → Magazine stories.
+ */
+export const defaultMagazineCases: MagazineCase[] = [
+  {
+    title: "The stains I stopped noticing",
+    patient: "R. S.",
+    patientMeta: "38 · Bhopal",
+    treatmentLabel: "Scaling & polishing",
+    treatmentSlug: "scaling-and-cleaning",
+    duration: "1 visit · about 45 minutes",
+    pullQuote: "I keep checking the mirror, just to be sure.",
+    order: 1,
+    beforeImage: photo("magazine-cleaning-before"),
+    afterImage: photo("magazine-cleaning-after"),
+    beforeCaption: "Pre-treatment photo",
+    afterCaption: "Post-treatment photo",
+    beforeLabel: "Day 1",
+    beforeEntry:
+      "Honestly, I only came because my family kept hinting. Years of strong chai and putting off check-ups, and now there are brown lines between my teeth that I had stopped looking at.\n\nI smile with my lips closed in photos. The doctor looked, said it was mostly tartar and surface stains, nothing scary, and that it could be cleaned in a single sitting. I wish I had come sooner.",
+    afterLabel: "Day 14",
+    afterEntry:
+      "Forty-five minutes, no pain, just a tickle and some cold sensitivity that evening, gone in two days.\n\nMy teeth are the colour they were meant to be. I keep checking the mirror, just to be sure. I booked my six-month check-up before leaving.",
+    doctorNote: "Hard tartar and stains collect where a brush cannot reach. A professional cleaning every six months keeps the gums healthy and prevents much of what we treat later.",
+  },
+  {
+    title: "The smile I stopped hiding",
+    patient: "A. K.",
+    patientMeta: "27 · Bhopal",
+    treatmentLabel: "Front-teeth makeover",
+    treatmentSlug: "crowns-and-bridges",
+    duration: "2 visits over 2 weeks",
+    pullQuote: "I stopped covering my mouth when I laugh.",
+    order: 2,
+    beforeImage: photo("magazine-veneers-before"),
+    afterImage: photo("magazine-veneers-after"),
+    beforeCaption: "Pre-treatment photo",
+    afterCaption: "Post-treatment photo",
+    beforeLabel: "Day 1",
+    beforeEntry:
+      "Two of my front teeth are uneven, and a shade darker than the rest. For years I have covered my mouth when I laugh, and I choose photos where my teeth do not show.\n\nThe doctor explained what could be done, showed me how the new tooth would look (that is the little tooth in the photo!), and told me the plan and the cost before anything started.",
+    afterLabel: "Day 21",
+    afterEntry:
+      "Fitted in two short visits. Same shape on both sides, same colour as my other teeth. Nobody said 'you got something done', they only said I looked happy.\n\nI stopped covering my mouth when I laugh. That alone was worth it.",
+    doctorNote: "Front-teeth restorations are matched to the shape and shade of the neighbouring teeth. Good home care and regular check-ups help them last.",
+  },
+  {
+    title: "Closing the gap",
+    patient: "V. M.",
+    patientMeta: "34 · Bhopal",
+    treatmentLabel: "Front-teeth gap correction",
+    duration: "1–2 visits",
+    pullQuote: "Both front teeth finally look like a pair.",
+    order: 3,
+    beforeImage: photo("magazine-gap-before"),
+    afterImage: photo("magazine-gap-after"),
+    beforeCaption: "Pre-treatment photo",
+    afterCaption: "Post-treatment photo",
+    beforeLabel: "Day 1",
+    beforeEntry:
+      "The gap between my two front teeth has bothered me since school. People call it cute. I never did.\n\nThe doctor went through the options: closing it with tooth-coloured material, braces, or crowns, and which one would suit my teeth and my time. We picked the one that needed the fewest visits.",
+    afterLabel: "Day 10",
+    afterEntry:
+      "Done. Both front teeth finally look like a pair, and my tongue keeps finding the place where the gap used to be, a funny little thing I keep noticing.\n\nSix-monthly check-ups from now on.",
+    doctorNote: "A gap between the front teeth can be closed in more than one way. The best option depends on the teeth, gums and bite, which is why we examine first.",
+  },
+  {
+    title: "Finding my smile again",
+    patient: "S. D.",
+    patientMeta: "52 · Bhopal",
+    treatmentLabel: "Smile restoration",
+    treatmentSlug: "crowns-and-bridges",
+    duration: "Several visits over a month",
+    pullQuote: "I had not realised I was smiling.",
+    order: 4,
+    beforeImage: photo("magazine-smile-before"),
+    afterImage: photo("magazine-smile-after"),
+    beforeCaption: "Pre-treatment photo",
+    afterCaption: "Post-treatment photo",
+    beforeLabel: "Day 1",
+    beforeEntry:
+      "A few of my front teeth are worn short and uneven, and I had slowly stopped smiling in family photos. I talk with a hand near my mouth without even noticing.\n\nThe doctor listened first, then explained the plan step by step, including the cost. Nothing began until I said yes.",
+    afterLabel: "Day 30",
+    afterEntry:
+      "I wore a temporary set first, to get used to the shape, and then the final teeth were fitted. It felt natural within days.\n\nLast week a relative said I looked so happy in a photo. I had not realised I was smiling.",
+    doctorNote: "A temporary set lets patients see and feel the new shape before the final restoration is made, and changes can still be made at that stage.",
+  },
+  {
+    title: "Eating roti again",
+    patient: "M. P.",
+    patientMeta: "61 · Bhopal",
+    treatmentLabel: "Dental implants & fixed bridge",
+    treatmentSlug: "dental-implants",
+    duration: "About 4 months · several visits",
+    pullQuote: "The first thing I ate was a proper roti and dal.",
+    order: 5,
+    beforeImage: photo("magazine-implants-before"),
+    afterImage: photo("magazine-implants-after"),
+    beforeCaption: "Pre-treatment photo",
+    afterCaption: "Post-treatment photo",
+    beforeLabel: "Day 1",
+    beforeEntry:
+      "Most of my teeth were gone or loose, and for two years I lived on soft food: dal, khichdi, tea. I stopped going to weddings because I did not want to eat in front of people.\n\nThe doctor took X-rays first, then explained that implants with a fixed bridge could let me chew properly, that it takes months, and that healing has to finish before the final teeth are made.",
+    afterLabel: "Month 4",
+    afterEntry:
+      "Four months and a few visits. The final bridge was fitted in one sitting. The first thing I ate was a proper roti and dal.\n\nI clean carefully, come for every follow-up, and I have started going to weddings again.",
+    doctorNote: "Implants need healthy gums and enough bone, which is checked with an X-ray first. Healing time and care at home decide how long the result lasts.",
   },
 ];

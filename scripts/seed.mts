@@ -11,7 +11,8 @@
  *
  * --sync decides per document: missing → created; still exactly as first seeded (never
  * edited in the Studio) → updated to the website's current content; edited in the Studio
- * → left alone and listed, so photos and text the clinic added are never overwritten.
+ * → kept as it is. Fields that are still empty in an edited document are filled in, so new
+ * features (a logo, new texts) arrive without touching anything the clinic wrote or uploaded.
  *
  * The token needs Editor rights: sanity.io/manage → project → API → Tokens → Add API token.
  * Delete the token afterwards if you don't need it again.
@@ -171,11 +172,26 @@ for (const p of d.defaultBlogPosts) {
     ...(treatmentSlug ? { treatment: { _type: "reference", _ref: treatmentId(treatmentSlug) } } : {}),
   });
 }
+docs.push({ _id: "magazinePage", _type: "magazinePage", ...d.defaultMagazinePage });
+d.defaultMagazineCases.forEach((c, i) => {
+  const { treatmentSlug, ...rest } = c;
+  docs.push({
+    _id: `diary-${i + 1}`,
+    _type: "diaryCase",
+    ...rest,
+    // The starter stories use the clinic's own photos with sample diary text, shown until real ones replace them.
+    consent: true,
+    ...(treatmentSlug ? { treatment: { _type: "reference", _ref: treatmentId(treatmentSlug) } } : {}),
+  });
+});
 docs.push({ _id: "faqs", _type: "faqs", heading: d.defaultFaqs.heading, items: typed("qa", d.defaultFaqs.items) });
 
+/** Edited documents are kept; only their empty top-level fields are filled in. */
+const fills: { id: string; doc: Record<string, unknown>; keys: string[] }[] = [];
+
 if (sync) {
-  const rows = await client.fetch<{ _id: string; _createdAt: string; _updatedAt: string }[]>(`*[_id in $ids]{_id, _createdAt, _updatedAt}`, { ids: docs.map((x) => x._id) });
-  const byId = new Map(rows.map((x) => [x._id, x]));
+  const rows = await client.fetch<Record<string, unknown>[]>(`*[_id in $ids]`, { ids: docs.map((x) => x._id) });
+  const byId = new Map(rows.map((x) => [x._id as string, x]));
   const plan = { create: [] as string[], update: [] as string[], keep: [] as string[] };
   for (let i = docs.length - 1; i >= 0; i--) {
     const id = docs[i]._id as string;
@@ -184,11 +200,15 @@ if (sync) {
     else if (row._createdAt === row._updatedAt) plan.update.unshift(id);
     else {
       plan.keep.unshift(id);
+      const keys = Object.keys(docs[i]).filter((k) => !k.startsWith("_") && docs[i][k] != null && (row[k] === undefined || row[k] === null));
+      if (keys.length) fills.push({ id, doc: docs[i], keys });
       docs.splice(i, 1);
     }
   }
-  console.log(`\nSync plan\n  create (${plan.create.length}): ${plan.create.join(", ") || "-"}\n  update (${plan.update.length}): ${plan.update.join(", ") || "-"}\n  keep, edited in the Studio (${plan.keep.length}): ${plan.keep.join(", ") || "-"}\n`);
-  if (dry || !docs.length) process.exit(0);
+  console.log(
+    `\nSync plan\n  create (${plan.create.length}): ${plan.create.join(", ") || "-"}\n  update (${plan.update.length}): ${plan.update.join(", ") || "-"}\n  keep, edited in the Studio (${plan.keep.length}): ${plan.keep.join(", ") || "-"}\n  fill empty fields only: ${fills.map((f) => `${f.id} (${f.keys.join(", ")})`).join("; ") || "-"}\n  remove old banner fields from homepage: yes\n`,
+  );
+  if (dry || (!docs.length && !fills.length)) process.exit(0);
 }
 
 if (!replace && !sync && !dry) {
@@ -204,6 +224,11 @@ if (!replace && !sync && !dry) {
 console.log(dry ? "Dry run, nothing is uploaded." : "Uploading photos and videos…");
 const prepared: { _id: string; _type: string }[] = [];
 for (const doc of docs) prepared.push(clean(await media(doc, doc._id === "gallery")) as { _id: string; _type: string });
+// The logos are plain images in the schema, not "photo".
+const asImage = (v: unknown) => {
+  if (v && typeof v === "object") (v as Record<string, unknown>)._type = "image";
+};
+for (const doc of prepared as Record<string, unknown>[]) if (doc._id === "settings") (asImage(doc.logo), asImage(doc.logoLight));
 // Before/after fields are plain images in the schema, not "photo".
 for (const doc of prepared as Record<string, unknown>[])
   for (const pair of (doc.beforeAfter as Record<string, Record<string, unknown>>[] | undefined) ?? []) {
@@ -221,5 +246,18 @@ for (const doc of prepared) {
   if (replace || sync) tx.createOrReplace(doc);
   else tx.createIfNotExists(doc);
 }
+for (const f of fills) {
+  const set: Record<string, unknown> = {};
+  for (const k of f.keys) {
+    const value = clean(await media(f.doc[k], f.id === "gallery"));
+    if (f.id === "settings" && (k === "logo" || k === "logoLight")) asImage(value);
+    set[k] = value;
+  }
+  tx.patch(f.id, { setIfMissing: set });
+}
+// The old single-heading fields of the home banner are not used any more (the slides carry everything).
+if ((sync || replace) && (await client.getDocument("homepage"))) {
+  tx.patch("homepage", { unset: ["hero.title", "hero.eyebrow", "hero.highlight", "hero.text", "hero.image", "hero.secondImage", "hero.rotatingWords"] });
+}
 const res = await tx.commit();
-console.log(`${replace || sync ? "Wrote" : "Created"} ${prepared.length} documents (${uploaded.size} files uploaded). Transaction ${res.transactionId}.`);
+console.log(`${replace || sync ? "Wrote" : "Created"} ${prepared.length} documents${fills.length ? `, filled empty fields in ${fills.length}` : ""} (${uploaded.size} files uploaded). Transaction ${res.transactionId}.`);

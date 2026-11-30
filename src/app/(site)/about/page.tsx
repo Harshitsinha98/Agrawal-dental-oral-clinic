@@ -37,7 +37,7 @@ export default async function AboutPage() {
           <Reveal className="relative lg:sticky lg:top-28">
             <div aria-hidden className="absolute -inset-3 rounded-[2.5rem] border border-gold-300/60" />
             <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-white shadow-lift">
-              <SanityImage image={hasImg(home.hero.image) ? home.hero.image : photo("doctors-consultation-desk")} sizes="(min-width: 1024px) 50vw, 100vw" />
+              <SanityImage image={hasImg(home.hero.slides?.[0]?.image) ? home.hero.slides?.[0]?.image : photo("doctors-consultation-desk")} sizes="(min-width: 1024px) 50vw, 100vw" />
             </div>
           </Reveal>
           <div>

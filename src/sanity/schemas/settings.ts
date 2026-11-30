@@ -18,7 +18,8 @@ export const settings = defineType({
   fields: [
     defineField({ name: "clinicName", title: "Clinic name", type: "string", group: "clinic", validation: (r) => r.required() }),
     defineField({ name: "shortName", title: "Short name (for small screens)", type: "string", group: "clinic" }),
-    defineField({ name: "logo", title: "Logo", type: "image", group: "clinic", description: "PNG or SVG with a transparent background works best." }),
+    defineField({ name: "logo", title: "Logo", type: "image", group: "clinic", description: "PNG or SVG with a transparent background works best. Shown on light backgrounds." }),
+    defineField({ name: "logoLight", title: "Logo for dark backgrounds", type: "image", group: "clinic", description: "Same logo with white lettering. Shown at the top of pages with a dark banner and in the footer. If empty, the normal logo is turned white." }),
     defineField({ name: "tagline", title: "One line about the clinic", type: "string", group: "clinic" }),
     defineField({ name: "address", title: "Address", type: "text", rows: 3, group: "clinic", validation: (r) => r.required() }),
     defineField({ name: "landmark", title: "Landmark", type: "string", group: "clinic", description: "e.g. \"Near Minal Gate No. 2\"" }),

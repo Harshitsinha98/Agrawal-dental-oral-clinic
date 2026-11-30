@@ -30,6 +30,8 @@ export type Settings = {
   clinicName: string;
   shortName?: string | null;
   logo?: Img;
+  /** Logo for dark backgrounds (white lettering). */
+  logoLight?: Img;
   tagline?: string | null;
   address: string;
   landmark?: string | null;
@@ -154,6 +156,47 @@ export type BlogPost = {
   seo?: Seo;
 };
 
+export type MagazineCase = {
+  _id?: string;
+  title: string;
+  patient?: string | null;
+  patientMeta?: string | null;
+  treatmentLabel?: string | null;
+  treatmentSlug?: string | null;
+  duration?: string | null;
+  pullQuote?: string | null;
+  beforeImage?: Img;
+  afterImage?: Img;
+  beforeCaption?: string | null;
+  afterCaption?: string | null;
+  beforeLabel?: string | null;
+  beforeEntry?: string | null;
+  afterLabel?: string | null;
+  afterEntry?: string | null;
+  doctorNote?: string | null;
+  order?: number | null;
+};
+
+export type MagazinePage = {
+  /** Name shown in the menu. */
+  navLabel?: string | null;
+  title: string;
+  subtitle?: string | null;
+  issue?: string | null;
+  coverImage?: Img;
+  coverLine?: string | null;
+  hint?: string | null;
+  contentsHeading?: string | null;
+  editorHeading?: string | null;
+  editorNote?: string | null;
+  editorSignature?: string | null;
+  backHeading?: string | null;
+  backText?: string | null;
+  backButton?: string | null;
+  disclaimer?: string | null;
+  seo?: Seo;
+};
+
 export type BlogPage = { heading?: string | null; intro?: string | null; image?: Img; seo?: Seo };
 
 export type Video = { _key?: string; url?: string | null; poster?: Img; name?: string | null; caption?: string | null };
@@ -161,15 +204,10 @@ export type Milestone = { _key?: string; year: string; title: string; text?: str
 
 export type Homepage = {
   hero: {
-    eyebrow?: string | null;
-    title: string;
-    highlight?: string | null;
-    text?: string | null;
-    image?: Img;
     /** Short silent clip in a floating card, e.g. a laser treatment. */
     video?: Video | null;
     bookLabel?: string | null;
-    /** Slides of the top banner. When empty, one slide is made from the fields above. */
+    /** Slides of the top banner. */
     slides?: HeroSlide[] | null;
     /** Strip of numbers under the banner. */
     counters?: Counter[] | null;

@@ -24,3 +24,7 @@ dist/
 .vercel
 .netlify
 *.tsbuildinfo
+
+# python caches
+__pycache__/
+*.pyc
