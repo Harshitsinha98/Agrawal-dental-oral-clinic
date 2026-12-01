@@ -93,7 +93,7 @@ Search for `CONFIRM` in `src/content/defaults.ts`. Doctors, degrees, phone numbe
 
 ## Facilities page
 
-`/facilities` has three tabs: Treatments, Instruments and Patient safety (links like `/facilities#safety` open a tab directly).
+"Facilities" in the menu opens a dropdown with three pages: Treatments (`/treatments`), Instruments (`/facilities/instruments`, e.g. `/facilities/instruments#dental-laser` opens one) and Patient safety (`/facilities/patient-safety`). `/facilities` itself is the overview. Old links like `/facilities#safety` forward to the new pages. The dropdown names and small lines come from Studio → Facilities page (Button 1/2/3).
 
 - **Studio → Instruments / facilities**: one document per instrument (title, short and long text, benefit, photo or video, animated drawing). The "At a glance" list comes from each instrument's brochure line.
 - **Studio → Facilities page**: headings, tab names, special-care box, and the whole Patient safety tab (badges, instrument journey, health conditions, X-ray points, "things you can see").

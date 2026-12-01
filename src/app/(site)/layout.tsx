@@ -26,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#081734" };
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const [settings, treatments, magazine, facilities, chatbot] = await Promise.all([getSettings(), getTreatments(), getMagazinePage(), getFacilitiesPage(), getChatbot()]);
-  const nav = buildNav(magazine.navLabel, facilities.navLabel);
+  const nav = buildNav(magazine.navLabel, facilities);
 
   return (
     <Providers>
