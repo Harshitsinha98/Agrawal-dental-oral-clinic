@@ -6,10 +6,11 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODELS = [process.env.GROQ_MODEL || "openai/gpt-oss-120b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b"];
+// Groq counts tokens per model, so each fallback adds its own free allowance.
+const MODELS = [process.env.GROQ_MODEL || "openai/gpt-oss-120b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
 
-const MAX_TURNS = 10;
-const MAX_CHARS = 800;
+const MAX_TURNS = 6;
+const MAX_CHARS = 600;
 
 // Best-effort limits kept in memory. They protect the free quota, not secrets.
 const perIp = new Map<string, number[]>();
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
   const system = await buildSystemPrompt(messages.filter((m) => m.role === "user").map((m) => m.content));
 
   let lastStatus = 0;
+  let retryAfter = 0;
   for (const model of MODELS) {
     let res: Response;
     try {
@@ -81,7 +83,7 @@ export async function POST(req: NextRequest) {
           model,
           stream: true,
           temperature: 0.4,
-          max_completion_tokens: 1200,
+          max_completion_tokens: 700,
           reasoning_effort: "low",
           include_reasoning: false,
           messages: [{ role: "system", content: system }, ...messages],
@@ -94,7 +96,10 @@ export async function POST(req: NextRequest) {
     }
     if (!res.ok || !res.body) {
       lastStatus = res.status;
-      console.error("[chat] groq", model, res.status, (await res.text().catch(() => "")).slice(0, 300));
+      const detail = await res.text().catch(() => "");
+      console.error("[chat] groq", model, res.status, detail.slice(0, 300));
+      const wait = /try again in ([\d.]+)s/.exec(detail);
+      if (wait) retryAfter = Math.max(retryAfter, Math.ceil(Number(wait[1])));
       continue; // try the smaller model, which has its own free limits
     }
 
@@ -133,5 +138,6 @@ export async function POST(req: NextRequest) {
     });
     return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
+  if (lastStatus === 429 || lastStatus === 413) return NextResponse.json({ error: "rate_limited", retryAfter: retryAfter || 30 }, { status: 429 });
   return NextResponse.json({ error: "unavailable", upstream: lastStatus }, { status: 502 });
 }

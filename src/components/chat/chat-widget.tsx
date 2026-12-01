@@ -12,6 +12,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 const ERRORS: Record<string, string> = {
   slow_down: "You are sending messages very fast. Please wait a few seconds and try again.",
+  rate_limited: "Many people are asking questions right now. Please wait about half a minute and send your message again.",
   busy: "The assistant has answered many questions today. Please call or WhatsApp the clinic, and we will help you directly.",
 };
 const GENERIC = "Sorry, I could not answer just now. Please try again in a moment, or call or WhatsApp the clinic.";

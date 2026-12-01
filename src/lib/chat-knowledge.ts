@@ -36,12 +36,12 @@ async function buildChunks(): Promise<Chunk[]> {
     id: "treatment-index",
     title: "All treatments offered",
     always: true,
-    text: treatments.map((t) => `- ${t.title}: ${clip(t.summary, 160)}`).join("\n"),
+    text: treatments.map((t) => `- ${t.title}: ${clip(t.summary, 100)}`).join("\n"),
   });
   chunks.push({
     id: "facility-index",
     title: "Facilities and instruments list",
-    text: instruments.map((i) => `- ${i.title}: ${clip(i.summary, 140)}`).join("\n"),
+    text: instruments.map((i) => `- ${i.title}`).join("\n"),
   });
 
   for (const d of doctors) {
@@ -59,10 +59,10 @@ async function buildChunks(): Promise<Chunk[]> {
       t.visits ? `Visits: ${t.visits}.` : "",
       t.steps?.length ? `Steps: ${t.steps.map((s) => `${s.title}${s.text ? ` (${clip(s.text, 120)})` : ""}`).join(" > ")}.` : "",
       t.aftercare?.length ? `Aftercare: ${t.aftercare.join("; ")}.` : "",
-      clip(plain(t.body), 800),
+      clip(plain(t.body), 500),
       t.faqs?.length ? `FAQs: ${t.faqs.map((f) => `Q: ${f.question} A: ${clip(f.answer, 250)}`).join(" | ")}` : "",
     ].filter(Boolean).join(" ");
-    chunks.push({ id: `treatment-${t.slug}`, title: `Treatment ${t.title}`, text: clip(text, 2200) });
+    chunks.push({ id: `treatment-${t.slug}`, title: `Treatment ${t.title}`, text: clip(text, 1500) });
   }
 
   for (const f of faqs.items) chunks.push({ id: `faq-${f.question}`, title: `FAQ ${f.question}`, text: `Q: ${f.question}\nA: ${f.answer}` });
@@ -136,7 +136,7 @@ function terms(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9\u0900-\u097f-]+/g) ?? []).filter((w) => w.length > 1 && !STOP.has(w));
 }
 
-const CHUNK_BUDGET = 7500; // characters of retrieved facts, about 2,000 tokens
+const CHUNK_BUDGET = 4200; // characters of retrieved facts, about 1,100 tokens (Groq's free plan allows only 8,000 tokens a minute)
 
 /** Picks the clinic facts that matter for this conversation. */
 export async function retrieve(userMessages: string[]): Promise<Chunk[]> {
@@ -181,12 +181,12 @@ export async function retrieve(userMessages: string[]): Promise<Chunk[]> {
   const picked: Chunk[] = chunks.filter((c) => c.always);
   let used = picked.reduce((n, c) => n + c.text.length, 0);
   const top = scored[0]?.score ?? 0;
-  for (const { c, score } of scored.slice(0, 8)) {
+  for (const { c, score } of scored.slice(0, 5)) {
     if (score < top * 0.3) break; // drop weak matches so they do not distract the model
-    if (used + c.text.length > CHUNK_BUDGET + 3500) continue;
+    if (used + c.text.length > CHUNK_BUDGET) continue;
     picked.push(c);
     used += c.text.length;
-    if (picked.length >= 9) break;
+    if (picked.length >= 6) break;
   }
   return picked;
 }
