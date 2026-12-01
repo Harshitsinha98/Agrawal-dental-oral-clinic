@@ -1,7 +1,7 @@
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { getFacilitiesPage, getMagazinePage, getSettings, getTreatments } from "@/lib/content";
+import { getChatbot, getFacilitiesPage, getMagazinePage, getSettings, getTreatments } from "@/lib/content";
 import { buildNav } from "@/lib/nav";
 import { clinicJsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MobileBar } from "@/components/layout/mobile-bar";
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { NoticeBar } from "@/components/layout/notice-bar";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#081734" };
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const [settings, treatments, magazine, facilities] = await Promise.all([getSettings(), getTreatments(), getMagazinePage(), getFacilitiesPage()]);
+  const [settings, treatments, magazine, facilities, chatbot] = await Promise.all([getSettings(), getTreatments(), getMagazinePage(), getFacilitiesPage(), getChatbot()]);
   const nav = buildNav(magazine.navLabel, facilities.navLabel);
 
   return (
@@ -39,6 +40,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       </main>
       <Footer settings={settings} treatments={treatments} nav={nav} />
       <MobileBar phone={settings.phone} whatsapp={settings.whatsapp} mapsUrl={settings.mapsUrl} />
+      {chatbot.enabled !== false && process.env.GROQ_API_KEY && <ChatWidget bot={chatbot} phone={settings.phone} whatsapp={settings.whatsapp} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicJsonLd(settings)).replace(/</g, "\\u003c") }} />
     </Providers>
   );

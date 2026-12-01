@@ -3,7 +3,7 @@ import { cache } from "react";
 import { fetchSanity } from "@/sanity/client";
 import * as q from "@/sanity/queries";
 import * as d from "@/content/defaults";
-import type { AboutPage, BlogPage, BlogPost, Doctor, Facilities, Faqs, Gallery, Homepage, Instrument, MagazineCase, MagazinePage, Reviews, Section, Settings, Treatment } from "./types";
+import type { AboutPage, BlogPage, BlogPost, Chatbot, Doctor, Facilities, Faqs, Gallery, Homepage, Instrument, MagazineCase, MagazinePage, Reviews, Section, Settings, Treatment } from "./types";
 
 /** Uses the Sanity value unless it is missing or blank, then the default. */
 function merge<T extends object>(fallback: T, doc: Partial<T> | null | undefined): T {
@@ -125,3 +125,5 @@ export const getInstruments = cache(async (): Promise<Instrument[]> => {
   const docs = await fetchSanity<Instrument[]>(q.instrumentsQuery);
   return docs?.length ? docs : d.defaultInstruments;
 });
+
+export const getChatbot = cache(async (): Promise<Chatbot> => merge(d.defaultChatbot, await fetchSanity<Partial<Chatbot>>(q.chatbotQuery)));

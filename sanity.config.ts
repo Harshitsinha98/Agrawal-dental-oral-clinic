@@ -39,6 +39,7 @@ const structure: StructureResolver = (S) => {
       S.documentTypeListItem("instrument").title("Instruments / facilities").icon(CogIcon).child(S.documentTypeList("instrument").title("Instruments / facilities").defaultOrdering([{ field: "order", direction: "asc" }])),
       single("facilitiesPage", "Facilities page (texts & patient safety)"),
       S.divider(),
+      single("chatbot", "Chatbot (messages & extra knowledge)"),
       single("gallery", "Gallery & before/after"),
       single("reviews", "Patient reviews"),
       single("faqs", "Questions (FAQ)"),

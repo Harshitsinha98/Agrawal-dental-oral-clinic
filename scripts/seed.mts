@@ -196,6 +196,7 @@ docs.push({
 for (const { slug, ...rest } of d.defaultInstruments) {
   docs.push({ _id: `instrument-${slug}`, _type: "instrument", ...rest, slug: { _type: "slug", current: slug } });
 }
+docs.push({ _id: "chatbot", _type: "chatbot", ...d.defaultChatbot });
 docs.push({ _id: "faqs", _type: "faqs", heading: d.defaultFaqs.heading, items: typed("qa", d.defaultFaqs.items) });
 
 /** Edited documents are kept; only their empty top-level fields are filled in. */
