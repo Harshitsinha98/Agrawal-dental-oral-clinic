@@ -3,7 +3,7 @@ import { cache } from "react";
 import { fetchSanity } from "@/sanity/client";
 import * as q from "@/sanity/queries";
 import * as d from "@/content/defaults";
-import type { AboutPage, BlogPage, BlogPost, Doctor, Faqs, Gallery, Homepage, MagazineCase, MagazinePage, Reviews, Section, Settings, Treatment } from "./types";
+import type { AboutPage, BlogPage, BlogPost, Doctor, Facilities, Faqs, Gallery, Homepage, Instrument, MagazineCase, MagazinePage, Reviews, Section, Settings, Treatment } from "./types";
 
 /** Uses the Sanity value unless it is missing or blank, then the default. */
 function merge<T extends object>(fallback: T, doc: Partial<T> | null | undefined): T {
@@ -117,4 +117,11 @@ export const getMagazineCases = cache(async (): Promise<MagazineCase[]> => {
   const res = await fetchSanity<{ total: number; cases: (MagazineCase & { treatmentTitle?: string | null })[] }>(q.diaryCasesQuery);
   if (!res || res.total === 0) return d.defaultMagazineCases;
   return res.cases.map((c) => ({ ...c, treatmentLabel: c.treatmentLabel || c.treatmentTitle || null }));
+});
+
+export const getFacilitiesPage = cache(async (): Promise<Facilities> => merge(d.defaultFacilities, await fetchSanity<Partial<Facilities>>(q.facilitiesPageQuery)));
+
+export const getInstruments = cache(async (): Promise<Instrument[]> => {
+  const docs = await fetchSanity<Instrument[]>(q.instrumentsQuery);
+  return docs?.length ? docs : d.defaultInstruments;
 });

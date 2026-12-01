@@ -156,6 +156,66 @@ export type BlogPost = {
   seo?: Seo;
 };
 
+/** A piece of equipment or a facility, as listed in the clinic brochure. */
+export type Instrument = {
+  _id?: string;
+  title: string;
+  slug: string;
+  /** Which drawing to use when there is no photo. */
+  art?: string | null;
+  photo?: Img;
+  video?: Video | null;
+  /** The line as it appears in the brochure's facilities list. */
+  brochureLine?: string | null;
+  tag?: string | null;
+  summary: string;
+  detail?: string | null;
+  benefit?: string | null;
+  linkToSafety?: boolean | null;
+  order?: number | null;
+};
+
+export type IconPoint = { _key?: string; title: string; text?: string | null; icon?: string | null };
+
+export type Facilities = {
+  navLabel?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  image?: Img;
+  glanceHeading?: string | null;
+  glanceIntro?: string | null;
+  tabTreatmentsLabel?: string | null;
+  tabTreatmentsText?: string | null;
+  tabInstrumentsLabel?: string | null;
+  tabInstrumentsText?: string | null;
+  tabSafetyLabel?: string | null;
+  tabSafetyText?: string | null;
+  treatmentsHeading?: string | null;
+  treatmentsIntro?: string | null;
+  specialCareHeading?: string | null;
+  specialCareText?: string | null;
+  instrumentsHeading?: string | null;
+  instrumentsIntro?: string | null;
+  safetyHeading?: string | null;
+  safetyIntro?: string | null;
+  safetyBadges?: IconPoint[] | null;
+  journeyHeading?: string | null;
+  journeyIntro?: string | null;
+  journey?: Step[] | null;
+  careHeading?: string | null;
+  careIntro?: string | null;
+  conditions?: IconPoint[] | null;
+  radiationHeading?: string | null;
+  radiationText?: string | null;
+  radiationPoints?: string[] | null;
+  promisesHeading?: string | null;
+  promisesIntro?: string | null;
+  promises?: IconPoint[] | null;
+  ctaHeading?: string | null;
+  ctaText?: string | null;
+  seo?: Seo;
+};
+
 export type MagazineCase = {
   _id?: string;
   title: string;

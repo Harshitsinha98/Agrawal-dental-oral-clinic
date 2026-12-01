@@ -33,7 +33,7 @@ export function Header({ name, logo, logoLight, phone, nav }: { name: string; lo
 
   // The home banner is light; every other page starts on a dark banner.
   const dark = !scrolled && !open && pathname !== "/";
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (item: NavItem) => (item.href === "/" ? pathname === "/" : (item.match ?? [item.href]).some((m) => pathname.startsWith(m)));
 
   return (
     <>
@@ -57,10 +57,10 @@ export function Header({ name, logo, logoLight, phone, nav }: { name: string; lo
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    className={cn("relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.9375rem] font-medium transition-colors min-[1240px]:px-4", isActive(item.href) ? (dark ? "text-white" : "text-brand-800") : dark ? "text-white/70 hover:text-white" : "text-ink-soft hover:text-ink")}
+                    aria-current={isActive(item) ? "page" : undefined}
+                    className={cn("relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.9375rem] font-medium transition-colors min-[1240px]:px-4", isActive(item) ? (dark ? "text-white" : "text-brand-800") : dark ? "text-white/70 hover:text-white" : "text-ink-soft hover:text-ink")}
                   >
-                    {isActive(item.href) && <motion.span layoutId="nav-pill" className={cn("absolute inset-0 -z-10 rounded-full", dark ? "bg-white/10 ring-1 ring-white/15" : "bg-gold-50 ring-1 ring-gold-200")} transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />}
+                    {isActive(item) && <motion.span layoutId="nav-pill" className={cn("absolute inset-0 -z-10 rounded-full", dark ? "bg-white/10 ring-1 ring-white/15" : "bg-gold-50 ring-1 ring-gold-200")} transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />}
                     {item.accent && <Sparkles aria-hidden className={cn("size-3.5", dark ? "text-gold-300" : "text-gold-500")} />}
                     {item.label}
                   </Link>
@@ -111,12 +111,12 @@ export function Header({ name, logo, logoLight, phone, nav }: { name: string; lo
               <ul className="divide-y divide-line">
                 {nav.map((item) => (
                   <motion.li key={item.href} variants={{ hidden: { opacity: 0, x: -16 }, show: { opacity: 1, x: 0 } }}>
-                    <Link href={item.href} className={cn("font-display flex items-center justify-between py-4 text-3xl font-medium", isActive(item.href) ? "text-gold-600" : "text-ink")}>
+                    <Link href={item.href} className={cn("font-display flex items-center justify-between py-4 text-3xl font-medium", isActive(item) ? "text-gold-600" : "text-ink")}>
                       <span className="inline-flex items-center gap-2">
                         {item.label}
                         {item.accent && <Sparkles aria-hidden className="size-5 text-gold-500" />}
                       </span>
-                      {isActive(item.href) && <span className="size-2 rounded-full bg-gold-400" />}
+                      {isActive(item) && <span className="size-2 rounded-full bg-gold-400" />}
                     </Link>
                   </motion.li>
                 ))}
