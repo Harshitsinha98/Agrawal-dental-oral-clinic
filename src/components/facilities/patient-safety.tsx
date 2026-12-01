@@ -22,11 +22,11 @@ import { cn, waHref } from "@/lib/utils";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function PatientSafety({ data, active, whatsapp }: { data: Facilities; active: boolean; whatsapp?: string | null }) {
+export function PatientSafety({ data, whatsapp }: { data: Facilities; whatsapp?: string | null }) {
   return (
     <div className="space-y-20 sm:space-y-28">
       <Hero data={data} />
-      <Journey data={data} active={active} />
+      <Journey data={data} />
       <Health data={data} />
       <Radiation data={data} />
       <Promises data={data} />
@@ -107,16 +107,15 @@ function SectionTitle({ eyebrow, heading, intro }: { eyebrow: string; heading?: 
 
 /* ---------- The journey of an instrument ---------- */
 
-function Journey({ data, active }: { data: Facilities; active: boolean }) {
+function Journey({ data }: { data: Facilities }) {
   const ref = useRef<HTMLOListElement>(null);
   const steps = data.journey ?? [];
   if (!steps.length) return null;
   return (
-    <section>
+    <section id="journey" className="scroll-mt-28">
       <SectionTitle eyebrow="Behind the scenes" heading={data.journeyHeading} intro={data.journeyIntro} />
       <ol ref={ref} className="relative mx-auto max-w-4xl space-y-8 sm:space-y-12">
-        {/* Remounted when the tab opens, so the scroll measurement starts from the real position. */}
-        <JourneyLine key={String(active)} target={ref} />
+        <JourneyLine target={ref} />
         {steps.map((s, i) => {
           const left = i % 2 === 0;
           return (
@@ -169,7 +168,7 @@ function Health({ data }: { data: Facilities }) {
   if (!items.length) return null;
   const cur = items[sel] ?? items[0];
   return (
-    <section className="rounded-[2.25rem] bg-gradient-to-b from-gold-50/80 to-white p-6 ring-1 ring-gold-100 sm:p-10 lg:p-14">
+    <section id="health" className="scroll-mt-28 rounded-[2.25rem] bg-gradient-to-b from-gold-50/80 to-white p-6 ring-1 ring-gold-100 sm:p-10 lg:p-14">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
         <div>
           <p className="eyebrow mb-4">

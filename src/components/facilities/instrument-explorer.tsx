@@ -17,7 +17,7 @@ import { InstrumentArt } from "./instrument-art";
 import { hasImg, imgUrl } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
-export function InstrumentExplorer({ instruments, selected, onSelect, onOpenSafety }: { instruments: Instrument[]; selected: string; onSelect: (slug: string) => void; onOpenSafety: () => void }) {
+export function InstrumentExplorer({ instruments, selected, onSelect }: { instruments: Instrument[]; selected: string; onSelect: (slug: string) => void }) {
   const current = instruments.find((i) => i.slug === selected) ?? instruments[0];
   const listRef = useRef<HTMLUListElement>(null);
   if (!current) return null;
@@ -102,10 +102,10 @@ export function InstrumentExplorer({ instruments, selected, onSelect, onOpenSafe
             )}
             <div className="flex flex-wrap items-center gap-3">
               {current.linkToSafety && (
-                <button type="button" onClick={onOpenSafety} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800">
+                <Link href="/facilities/patient-safety#journey" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800">
                   <ShieldCheck className="size-4 text-gold-300" />
                   See the journey of an instrument
-                </button>
+                </Link>
               )}
               <Link href="/book" className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-gold-300">
                 Book a visit
