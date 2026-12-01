@@ -8,7 +8,7 @@
  * CONFIRM still needs checking with the clinic.
  */
 
-import type { AboutPage, BlogPage, BlogPost, Doctor, Facilities, Faqs, Gallery, Homepage, Instrument, MagazineCase, MagazinePage, Reviews, Settings, Treatment } from "@/lib/types";
+import type { Chatbot, AboutPage, BlogPage, BlogPost, Doctor, Facilities, Faqs, Gallery, Homepage, Instrument, MagazineCase, MagazinePage, Reviews, Settings, Treatment } from "@/lib/types";
 import type { PortableTextBlock } from "next-sanity";
 import { photo, photos } from "./photos";
 
@@ -1268,3 +1268,15 @@ export const defaultInstruments: Instrument[] = [
     order: 11,
   },
 ];
+
+export const defaultChatbot: Chatbot = {
+  enabled: true,
+  name: "Dental assistant",
+  subtitle: "Ask about treatments, timings and care",
+  welcome: "Namaste! I am the assistant of Agrawal Dental & Oral Care. Ask me about treatments, how they are done, clinic timings, or how to book. You can write in English or Hinglish.",
+  placeholder: "Type your question…",
+  suggestions: ["What are the clinic timings?", "Root canal ke time dard hota hai?", "How do I book an appointment?", "Do you treat children?"],
+  disclaimer: "General information only, not a diagnosis. In pain or an emergency? Please call the clinic.",
+  extraKnowledge: "",
+  extraRules: "",
+};

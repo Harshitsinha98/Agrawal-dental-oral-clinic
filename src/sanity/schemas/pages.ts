@@ -257,3 +257,28 @@ export const facilitiesPage = defineType({
   ],
   preview: { prepare: () => ({ title: "Facilities page" }) },
 });
+
+export const chatbot = defineType({
+  name: "chatbot",
+  title: "Chatbot",
+  type: "document",
+  icon: BookIcon,
+  fields: [
+    defineField({ name: "enabled", title: "Show the chatbot on the website", type: "boolean", initialValue: true }),
+    defineField({ name: "name", title: "Bot name", type: "string", validation: (r) => r.max(30) }),
+    defineField({ name: "subtitle", title: "Line under the name", type: "string" }),
+    defineField({ name: "welcome", title: "First message", type: "text", rows: 3 }),
+    defineField({ name: "placeholder", title: "Typing box hint", type: "string" }),
+    defineField({ name: "suggestions", title: "Suggested questions", description: "Small buttons shown before the visitor types. Keep them short.", type: "array", of: [defineArrayMember({ type: "string" })], validation: (r) => r.max(6) }),
+    defineField({ name: "disclaimer", title: "Small note under the box", type: "string" }),
+    defineField({
+      name: "extraKnowledge",
+      title: "Extra things the bot should know",
+      description: "Anything not already on the website: offers, fees you are happy to share, festival closures, parking, payment options. The bot also reads your treatments, doctors, timings, FAQs and facilities automatically.",
+      type: "text",
+      rows: 8,
+    }),
+    defineField({ name: "extraRules", title: "Extra rules for the bot", description: "For example: never quote prices, always ask the visitor to call for emergencies.", type: "text", rows: 4 }),
+  ],
+  preview: { prepare: () => ({ title: "Chatbot" }) },
+});

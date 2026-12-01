@@ -297,3 +297,15 @@ export type Review = { _key: string; name: string; text: string; rating: number;
 export type Reviews = { heading?: string | null; intro?: string | null; items: Review[]; seo?: Seo };
 
 export type Faqs = { heading?: string | null; items: QA[] };
+
+export type Chatbot = {
+  enabled?: boolean | null;
+  name?: string | null;
+  subtitle?: string | null;
+  welcome?: string | null;
+  placeholder?: string | null;
+  suggestions?: string[] | null;
+  disclaimer?: string | null;
+  extraKnowledge?: string | null;
+  extraRules?: string | null;
+};

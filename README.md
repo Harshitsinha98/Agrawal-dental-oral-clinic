@@ -101,3 +101,13 @@ Search for `CONFIRM` in `src/content/defaults.ts`. Doctors, degrees, phone numbe
 - The mobile bottom bar has Call, WhatsApp, Directions (uses the Google Maps link in Settings) and Book.
 
 To confirm with the clinic before relying on them: single-use items, disinfected surfaces, "pouch opened in front of you", and the special-care wording for pregnancy, diabetes, kidney and liver conditions.
+
+## AI chatbot
+
+A floating "Ask us" chat on every page, answered by Groq (`openai/gpt-oss-120b`, falling back to `gpt-oss-20b`).
+
+- Set `GROQ_API_KEY` in the hosting environment (Vercel → Settings → Environment Variables) and redeploy. Without it the chat button is hidden. The key stays on the server (`/api/chat`).
+- The bot reads the clinic's own content from Sanity (settings and timings, doctors, treatments, FAQs, instruments, patient safety), so it stays current after every publish (cached for 5 minutes).
+- **Studio → Chatbot**: switch it on or off, change the name, first message and suggested questions, and add "extra things the bot should know" and "extra rules".
+- Limits: 8 messages a minute per visitor and 700 a day in total (`CHAT_DAILY_LIMIT`), to stay inside Groq's free quota. These counters live in server memory, so they reset on a cold start.
+- The bot gives general information only, does not diagnose, and sends emergencies to a phone call.
