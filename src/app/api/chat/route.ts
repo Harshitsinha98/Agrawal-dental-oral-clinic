@@ -31,15 +31,6 @@ function allowed(ip: string): "ok" | "ip" | "day" {
   return "ok";
 }
 
-// Cache the long prompt for a few minutes so each message does not re-read Sanity.
-let cached: { at: number; text: string } | null = null;
-async function systemPrompt() {
-  if (cached && Date.now() - cached.at < 5 * 60_000) return cached.text;
-  const text = await buildSystemPrompt();
-  cached = { at: Date.now(), text };
-  return text;
-}
-
 type Msg = { role: "user" | "assistant"; content: string };
 
 function parse(body: unknown): Msg[] | null {
@@ -77,8 +68,9 @@ export async function POST(req: NextRequest) {
   }
   if (!messages) return fail("bad_request", 400);
 
-  const system = await systemPrompt();
+  const system = await buildSystemPrompt(messages.filter((m) => m.role === "user").map((m) => m.content));
 
+  let lastStatus = 0;
   for (const model of MODELS) {
     let res: Response;
     try {
@@ -89,7 +81,7 @@ export async function POST(req: NextRequest) {
           model,
           stream: true,
           temperature: 0.4,
-          max_completion_tokens: 1400,
+          max_completion_tokens: 1200,
           reasoning_effort: "low",
           include_reasoning: false,
           messages: [{ role: "system", content: system }, ...messages],
@@ -101,6 +93,7 @@ export async function POST(req: NextRequest) {
       continue;
     }
     if (!res.ok || !res.body) {
+      lastStatus = res.status;
       console.error("[chat] groq", model, res.status, (await res.text().catch(() => "")).slice(0, 300));
       continue; // try the smaller model, which has its own free limits
     }
@@ -140,5 +133,5 @@ export async function POST(req: NextRequest) {
     });
     return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
-  return fail("unavailable", 502);
+  return NextResponse.json({ error: "unavailable", upstream: lastStatus }, { status: 502 });
 }

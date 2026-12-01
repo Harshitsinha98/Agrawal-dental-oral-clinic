@@ -13,8 +13,10 @@ function plain(blocks?: PortableTextBlock[] | null): string {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-/** Everything the bot may talk about, written from the same Sanity content that powers the website. */
-export async function buildKnowledge(): Promise<string> {
+export type Chunk = { id: string; title: string; text: string; always?: boolean };
+
+/** The clinic's content, split into small topics so that each question only loads what it needs. */
+async function buildChunks(): Promise<Chunk[]> {
   const [settings, treatments, doctors, faqs, instruments, facilities, bot] = await Promise.all([
     getSettings(), getTreatments(), getDoctors(), getFaqs(), getInstruments(), getFacilitiesPage(), getChatbot(),
   ]);
@@ -23,52 +25,176 @@ export async function buildKnowledge(): Promise<string> {
     .map((h) => `${DAY[h.day] ?? h.day}: ${h.closed ? "closed" : (h.sessions ?? []).map((s) => `${s.from}-${s.to}`).join(", ")}`)
     .join("; ");
 
-  const out: string[] = [];
-  out.push(
-    `CLINIC\nName: ${settings.clinicName}\n${settings.tagline ?? ""}\nAddress: ${settings.address}${settings.landmark ? ` (${settings.landmark})` : ""}\nPhone: ${settings.phone}${settings.otherPhones?.length ? `, other: ${settings.otherPhones.join(", ")}` : ""}\nWhatsApp: ${settings.whatsapp}\nEmail: ${settings.email ?? ""}\nTimings (24h): ${hours}\n${settings.hoursNote ?? ""}\nMap: ${settings.mapsUrl ?? ""}\nBooking: the website page /book, or WhatsApp, or phone.`,
-  );
+  const chunks: Chunk[] = [];
+  chunks.push({
+    id: "clinic",
+    title: "Clinic details, address, phone, timings, booking",
+    always: true,
+    text: `Name: ${settings.clinicName}. ${settings.tagline ?? ""}\nAddress: ${settings.address}${settings.landmark ? ` (${settings.landmark})` : ""}\nPhone: ${settings.phone}${settings.otherPhones?.length ? `, other: ${settings.otherPhones.join(", ")}` : ""}. WhatsApp: ${settings.whatsapp}. Email: ${settings.email ?? ""}\nTimings (24h): ${hours}. ${settings.hoursNote ?? ""}\nMap: ${settings.mapsUrl ?? ""}\nBooking: the Book page on this website, or WhatsApp, or phone.`,
+  });
+  chunks.push({
+    id: "treatment-index",
+    title: "All treatments offered",
+    always: true,
+    text: treatments.map((t) => `- ${t.title}: ${clip(t.summary, 160)}`).join("\n"),
+  });
+  chunks.push({
+    id: "facility-index",
+    title: "Facilities and instruments list",
+    text: instruments.map((i) => `- ${i.title}: ${clip(i.summary, 140)}`).join("\n"),
+  });
 
-  out.push(
-    "DOCTORS\n" +
-      doctors.map((d) => `- ${d.name}${d.qualifications ? `, ${d.qualifications}` : ""}${d.role ? ` (${d.role})` : ""}${d.experienceYears ? `, ${d.experienceYears} years of experience` : ""}. ${clip(plain(d.bio), 500)}`).join("\n"),
-  );
+  for (const d of doctors) {
+    chunks.push({
+      id: `doctor-${d.name}`,
+      title: `Doctor ${d.name} ${d.qualifications ?? ""} ${d.role ?? ""}`,
+      text: `${d.name}${d.qualifications ? `, ${d.qualifications}` : ""}${d.role ? ` (${d.role})` : ""}${d.experienceYears ? `, ${d.experienceYears} years of experience` : ""}. ${clip(plain(d.bio), 700)} ${(d.highlights ?? []).join("; ")}`,
+    });
+  }
 
-  out.push(
-    "TREATMENTS\n" +
-      treatments
-        .map((t) => {
-          const bits = [
-            `- ${t.title}: ${t.summary}`,
-            t.duration ? `Duration: ${t.duration}.` : "",
-            t.visits ? `Visits: ${t.visits}.` : "",
-            t.steps?.length ? `Steps: ${t.steps.map((s) => s.title).join(" > ")}.` : "",
-            t.aftercare?.length ? `Aftercare: ${t.aftercare.join("; ")}.` : "",
-            plain(t.body) ? clip(plain(t.body), 700) : "",
-            t.faqs?.length ? `FAQs: ${t.faqs.map((f) => `Q: ${f.question} A: ${f.answer}`).join(" | ")}` : "",
-          ];
-          return bits.filter(Boolean).join(" ");
-        })
-        .join("\n"),
-  );
+  for (const t of treatments) {
+    const text = [
+      t.summary,
+      t.duration ? `Duration: ${t.duration}.` : "",
+      t.visits ? `Visits: ${t.visits}.` : "",
+      t.steps?.length ? `Steps: ${t.steps.map((s) => `${s.title}${s.text ? ` (${clip(s.text, 120)})` : ""}`).join(" > ")}.` : "",
+      t.aftercare?.length ? `Aftercare: ${t.aftercare.join("; ")}.` : "",
+      clip(plain(t.body), 800),
+      t.faqs?.length ? `FAQs: ${t.faqs.map((f) => `Q: ${f.question} A: ${clip(f.answer, 250)}`).join(" | ")}` : "",
+    ].filter(Boolean).join(" ");
+    chunks.push({ id: `treatment-${t.slug}`, title: `Treatment ${t.title}`, text: clip(text, 2200) });
+  }
 
-  out.push("FAQS\n" + faqs.items.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n"));
+  for (const f of faqs.items) chunks.push({ id: `faq-${f.question}`, title: `FAQ ${f.question}`, text: `Q: ${f.question}\nA: ${f.answer}` });
 
-  out.push("FACILITIES AND INSTRUMENTS\n" + instruments.map((i) => `- ${i.title}: ${i.summary} ${i.detail ?? ""} Benefit: ${i.benefit ?? ""}`).join("\n"));
+  for (const i of instruments) {
+    chunks.push({ id: `instrument-${i.slug}`, title: `Facility ${i.title} ${i.tag ?? ""}`, text: `${i.title}: ${i.summary} ${i.detail ?? ""} Benefit: ${i.benefit ?? ""}` });
+  }
 
-  out.push(
-    "PATIENT SAFETY\n" +
-      `${facilities.safetyIntro ?? ""}\nHow instruments are handled: ${(facilities.journey ?? []).map((s) => `${s.title} (${s.text})`).join(" > ")}\nHealth conditions: ${(facilities.conditions ?? []).map((c) => `${c.title}: ${c.text}`).join(" | ")}\nX-rays: ${facilities.radiationText ?? ""} ${(facilities.radiationPoints ?? []).join("; ")}\nSpecial care: ${facilities.specialCareText ?? ""}`,
-  );
+  chunks.push({
+    id: "safety-sterilisation",
+    title: "Patient safety sterilisation autoclave UV chamber instruments cleaning infection",
+    text: `${facilities.safetyIntro ?? ""}\nHow instruments are handled: ${(facilities.journey ?? []).map((s) => `${s.title} (${s.text})`).join(" > ")}\n${(facilities.promises ?? []).map((p) => `${p.title}: ${p.text}`).join(" ")}`,
+  });
+  chunks.push({
+    id: "safety-xray",
+    title: "X-ray radiation safety digital OPG IOPA pregnancy",
+    text: `${facilities.radiationText ?? ""} ${(facilities.radiationPoints ?? []).join("; ")}`,
+  });
+  chunks.push({
+    id: "safety-special-care",
+    title: "Medically compromised patients special care",
+    text: facilities.specialCareText ?? "",
+  });
+  for (const c of facilities.conditions ?? []) chunks.push({ id: `condition-${c.title}`, title: `Health condition ${c.title} dental care`, text: `${c.title}: ${c.text ?? ""}` });
 
-  if (bot.extraKnowledge?.trim()) out.push(`EXTRA INFORMATION FROM THE CLINIC\n${bot.extraKnowledge.trim()}`);
-
-  return out.join("\n\n");
+  const extra = bot.extraKnowledge?.trim();
+  if (extra) {
+    // One chunk per paragraph, so a long note does not fill the prompt.
+    extra.split(/\n\s*\n/).forEach((part, n) => chunks.push({ id: `extra-${n}`, title: "Extra information from the clinic", text: part.trim() }));
+  }
+  return chunks;
 }
 
-export async function buildSystemPrompt(): Promise<string> {
-  const [knowledge, bot, settings] = await Promise.all([buildKnowledge(), getChatbot(), getSettings()]);
-  const now = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" }).format(new Date());
+let chunkCache: { at: number; chunks: Chunk[] } | null = null;
+async function getChunks(): Promise<Chunk[]> {
+  if (chunkCache && Date.now() - chunkCache.at < 5 * 60_000) return chunkCache.chunks;
+  const chunks = await buildChunks();
+  chunkCache = { at: Date.now(), chunks };
+  return chunks;
+}
 
+// Visitors often write Hinglish; map common words to the English terms used in the content.
+const SYNONYMS: Record<string, string[]> = {
+  dard: ["pain", "hurt"], dukhta: ["pain"], dukh: ["pain"], pain: ["hurt", "pain", "anaesthesia"],
+  daant: ["tooth", "teeth"], danth: ["tooth", "teeth"], dant: ["tooth", "teeth"],
+  masude: ["gum", "gums"], masoode: ["gum", "gums"], masuda: ["gum", "gums"], gums: ["gum"],
+  khoon: ["bleeding", "blood"], bleeding: ["gum", "bleeding"],
+  bachcha: ["child", "children", "kids"], bachche: ["child", "children", "kids"], bacche: ["child", "children"], bachon: ["child", "children"], kids: ["child", "children"], baby: ["child", "children"],
+  nikalna: ["extraction", "remove"], nikalwana: ["extraction"], extract: ["extraction"],
+  safai: ["cleaning", "scaling", "polishing"], cleaning: ["scaling", "polishing"],
+  naqli: ["denture", "dentures"], nakli: ["denture", "dentures"], dentures: ["denture"],
+  sujan: ["swelling"], soojan: ["swelling"], chhala: ["ulcer"], chala: ["ulcer"], chhale: ["ulcer"], ulcers: ["ulcer"],
+  munh: ["mouth", "oral"], mooh: ["mouth", "oral"], muh: ["mouth", "oral"],
+  taar: ["braces", "orthodontic"], braces: ["aligner", "orthodontic"], aligners: ["aligner", "braces"], seedha: ["braces", "aligner"],
+  kida: ["cavity", "filling", "decay"], cavity: ["filling", "decay"], sadan: ["decay", "cavity"],
+  kab: ["timing", "open", "hours"], khula: ["open", "timing"], khulta: ["open", "timing"], band: ["closed", "timing"], time: ["timing", "hours", "open"], timings: ["timing", "hours"], samay: ["timing", "hours"],
+  fees: ["cost", "price"], fee: ["cost", "price"], kharcha: ["cost", "price"], paisa: ["cost", "price"], paise: ["cost", "price"], rate: ["cost", "price"], charges: ["cost", "price"],
+  kahan: ["address", "location"], kahaan: ["address", "location"], location: ["address", "map"], pata: ["address"],
+  appointment: ["book", "booking"], booking: ["book"], milna: ["book", "appointment"],
+  garbh: ["pregnancy"], pregnant: ["pregnancy"], garbhavastha: ["pregnancy"], sugar: ["diabetes"], bp: ["blood", "pressure", "heart"],
+  jabda: ["jaw"], jabde: ["jaw"], xray: ["x-ray", "radiation", "opg", "iopa"], "x-ray": ["xray", "radiation", "opg"],
+  safety: ["sterilisation", "autoclave", "safe"], safe: ["safety", "sterilisation"], sterilization: ["sterilisation", "autoclave"], infection: ["sterilisation", "autoclave"],
+  doctor: ["dr", "mds"], dr: ["doctor", "mds"], specialist: ["mds", "doctor"], experience: ["years", "doctor"],
+  whitening: ["bleaching", "cosmetic"], chamak: ["whitening", "polishing"], smile: ["cosmetic", "veneer"],
+  mouth: ["oral"], cancer: ["oral", "screening", "biopsy", "dye"],
+};
+const STOP = new Set("the a an is are was be to of and or for in on at it me my i you your we our can do does did how what when where why which who tell about please give more any this that with from have has not no yes hai hain ka ki ke ko se me mein mai main kya kaise kaun kab kyun aap aapka hum ye wo to bhi nahi tha thi the liye par pe".split(" "));
+
+const stem = (w: string) => w.replace(/(ing|ed|es|s)$/i, "");
+function terms(text: string): string[] {
+  return (text.toLowerCase().match(/[a-z0-9\u0900-\u097f-]+/g) ?? []).filter((w) => w.length > 1 && !STOP.has(w));
+}
+
+const CHUNK_BUDGET = 7500; // characters of retrieved facts, about 2,000 tokens
+
+/** Picks the clinic facts that matter for this conversation. */
+export async function retrieve(userMessages: string[]): Promise<Chunk[]> {
+  const chunks = await getChunks();
+  const recent = userMessages.slice(-3);
+  // The newest question counts fully, earlier ones less, so follow-ups like "and how long does it take?" still work.
+  const weights = new Map<string, number>();
+  recent.forEach((m, idx) => {
+    const w = idx === recent.length - 1 ? 1 : 0.4;
+    for (const t of terms(m)) {
+      for (const x of [t, ...(SYNONYMS[t] ?? [])]) {
+        const k = stem(x);
+        weights.set(k, Math.max(weights.get(k) ?? 0, x === t ? w : w * 0.8));
+      }
+    }
+  });
+
+  const docs = chunks.map((c) => ({ c, title: new Set(terms(c.title).map(stem)), body: terms(c.text).map(stem) }));
+  const df = new Map<string, number>();
+  for (const d of docs) for (const k of new Set([...d.title, ...d.body])) df.set(k, (df.get(k) ?? 0) + 1);
+  const N = docs.length;
+
+  const scored = docs
+    .filter((d) => !d.c.always)
+    .map((d) => {
+      const tf = new Map<string, number>();
+      for (const k of d.body) tf.set(k, (tf.get(k) ?? 0) + 1);
+      let score = 0;
+      for (const [k, w] of weights) {
+        const n = df.get(k);
+        if (!n) continue;
+        const idf = Math.log(1 + N / n);
+        const inBody = tf.get(k) ?? 0;
+        score += w * idf * (inBody ? 1 + Math.log(1 + inBody) : 0);
+        if (d.title.has(k)) score += w * idf * 3;
+      }
+      return { c: d.c, score: d.c.id.startsWith("treatment-") ? score * 1.35 : score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const picked: Chunk[] = chunks.filter((c) => c.always);
+  let used = picked.reduce((n, c) => n + c.text.length, 0);
+  const top = scored[0]?.score ?? 0;
+  for (const { c, score } of scored.slice(0, 8)) {
+    if (score < top * 0.3) break; // drop weak matches so they do not distract the model
+    if (used + c.text.length > CHUNK_BUDGET + 3500) continue;
+    picked.push(c);
+    used += c.text.length;
+    if (picked.length >= 9) break;
+  }
+  return picked;
+}
+
+export async function buildSystemPrompt(userMessages: string[]): Promise<string> {
+  const [picked, bot, settings] = await Promise.all([retrieve(userMessages), getChatbot(), getSettings()]);
+  const knowledge = picked.map((c) => `## ${c.title}\n${c.text}`).join("\n\n");
+  const now = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" }).format(new Date());
   return `You are the website assistant of ${settings.clinicName}, a dental clinic in Bhopal, India. You help visitors with questions about the clinic, its treatments, doctors, timings, facilities, safety and booking.
 
 Current date and time in Bhopal: ${now}.
