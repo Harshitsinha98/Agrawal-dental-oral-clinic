@@ -63,3 +63,5 @@ export const instrumentsQuery = defineQuery(
 );
 
 export const faqsQuery = defineQuery(`*[_id == "faqs"][0]{heading, items}`);
+
+export const chatbotQuery = defineQuery(`*[_id == "chatbot"][0]`);
