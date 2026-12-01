@@ -198,3 +198,62 @@ export const magazinePage = defineType({
   ],
   preview: { prepare: () => ({ title: "Magazine (cover & texts)" }) },
 });
+
+const points = (name: string, title: string, group: string, description?: string) =>
+  defineField({ name, title, description, type: "array", group, of: [defineArrayMember({ type: "iconPoint" })] });
+
+export const facilitiesPage = defineType({
+  name: "facilitiesPage",
+  title: "Facilities",
+  type: "document",
+  icon: BookIcon,
+  groups: [
+    { name: "page", title: "Top of the page", default: true },
+    { name: "treatments", title: "Treatments tab" },
+    { name: "instruments", title: "Instruments tab" },
+    { name: "safety", title: "Patient safety tab" },
+    { name: "seo", title: "SEO" },
+  ],
+  fields: [
+    defineField({ name: "navLabel", title: "Name in the menu", type: "string", group: "page", initialValue: "Facilities", validation: (r) => r.required().max(18) }),
+    defineField({ name: "heading", type: "string", group: "page", validation: (r) => r.required() }),
+    defineField({ name: "intro", title: "Intro", type: "text", rows: 3, group: "page" }),
+    defineField({ name: "image", title: "Banner photo", type: "photo", group: "page" }),
+    defineField({ name: "glanceHeading", title: "Facilities list: heading", description: "The list below it comes from Instruments / facilities.", type: "string", group: "page" }),
+    defineField({ name: "glanceIntro", title: "Facilities list: text", type: "text", rows: 2, group: "page" }),
+    defineField({ name: "tabTreatmentsLabel", title: "Button 1: name", type: "string", group: "page" }),
+    defineField({ name: "tabTreatmentsText", title: "Button 1: small text", type: "string", group: "page" }),
+    defineField({ name: "tabInstrumentsLabel", title: "Button 2: name", type: "string", group: "page" }),
+    defineField({ name: "tabInstrumentsText", title: "Button 2: small text", type: "string", group: "page" }),
+    defineField({ name: "tabSafetyLabel", title: "Button 3: name", type: "string", group: "page" }),
+    defineField({ name: "tabSafetyText", title: "Button 3: small text", type: "string", group: "page" }),
+
+    defineField({ name: "treatmentsHeading", title: "Heading", type: "string", group: "treatments" }),
+    defineField({ name: "treatmentsIntro", title: "Text", type: "text", rows: 2, group: "treatments" }),
+    defineField({ name: "specialCareHeading", title: "Special care box: heading", type: "string", group: "treatments" }),
+    defineField({ name: "specialCareText", title: "Special care box: text", type: "text", rows: 3, group: "treatments" }),
+
+    defineField({ name: "instrumentsHeading", title: "Heading", type: "string", group: "instruments" }),
+    defineField({ name: "instrumentsIntro", title: "Text", description: "The instruments themselves are in Instruments / facilities.", type: "text", rows: 2, group: "instruments" }),
+
+    defineField({ name: "safetyHeading", title: "Heading", type: "string", group: "safety" }),
+    defineField({ name: "safetyIntro", title: "Text", type: "text", rows: 3, group: "safety" }),
+    points("safetyBadges", "Three highlights under the heading", "safety"),
+    defineField({ name: "journeyHeading", title: "Instrument journey: heading", type: "string", group: "safety" }),
+    defineField({ name: "journeyIntro", title: "Instrument journey: text", type: "text", rows: 2, group: "safety" }),
+    defineField({ name: "journey", title: "Instrument journey: steps in order", type: "array", group: "safety", of: [defineArrayMember({ type: "step" })] }),
+    defineField({ name: "careHeading", title: "Your health: heading", type: "string", group: "safety" }),
+    defineField({ name: "careIntro", title: "Your health: text", type: "text", rows: 3, group: "safety" }),
+    points("conditions", "Your health: conditions", "safety", "Each one is a button; tapping it shows the text."),
+    defineField({ name: "radiationHeading", title: "X-ray safety: heading", type: "string", group: "safety" }),
+    defineField({ name: "radiationText", title: "X-ray safety: text", type: "text", rows: 3, group: "safety" }),
+    defineField({ name: "radiationPoints", title: "X-ray safety: points", type: "array", group: "safety", of: [defineArrayMember({ type: "string" })] }),
+    defineField({ name: "promisesHeading", title: "Things you can see: heading", type: "string", group: "safety" }),
+    defineField({ name: "promisesIntro", title: "Things you can see: text", type: "text", rows: 2, group: "safety" }),
+    points("promises", "Things you can see: points", "safety"),
+    defineField({ name: "ctaHeading", title: "Bottom box: heading", type: "string", group: "safety" }),
+    defineField({ name: "ctaText", title: "Bottom box: text", type: "text", rows: 2, group: "safety" }),
+    defineField({ name: "seo", title: "Google preview", type: "seo", group: "seo" }),
+  ],
+  preview: { prepare: () => ({ title: "Facilities page" }) },
+});

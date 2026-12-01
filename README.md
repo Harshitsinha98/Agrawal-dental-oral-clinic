@@ -90,3 +90,14 @@ Search for `CONFIRM` in `src/content/defaults.ts`. Doctors, degrees, phone numbe
 - Whether each before/after pair in the magazine really is one patient (the implants pair was matched by eye)
 - Logo file (a typeset wordmark with a red tooth mark is used until then)
 - Final domain for `NEXT_PUBLIC_SITE_URL`
+
+## Facilities page
+
+`/facilities` has three tabs: Treatments, Instruments and Patient safety (links like `/facilities#safety` open a tab directly).
+
+- **Studio → Instruments / facilities**: one document per instrument (title, short and long text, benefit, photo or video, animated drawing). The "At a glance" list comes from each instrument's brochure line.
+- **Studio → Facilities page**: headings, tab names, special-care box, and the whole Patient safety tab (badges, instrument journey, health conditions, X-ray points, "things you can see").
+- Treatments tab reuses the existing treatments.
+- The mobile bottom bar has Call, WhatsApp, Directions (uses the Google Maps link in Settings) and Book.
+
+To confirm with the clinic before relying on them: single-use items, disinfected surfaces, "pouch opened in front of you", and the special-care wording for pregnancy, diabetes, kidney and liver conditions.

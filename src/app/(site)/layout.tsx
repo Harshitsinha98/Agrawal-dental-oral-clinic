@@ -1,7 +1,7 @@
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { getMagazinePage, getSettings, getTreatments } from "@/lib/content";
+import { getFacilitiesPage, getMagazinePage, getSettings, getTreatments } from "@/lib/content";
 import { buildNav } from "@/lib/nav";
 import { clinicJsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/utils";
@@ -24,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#081734" };
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const [settings, treatments, magazine] = await Promise.all([getSettings(), getTreatments(), getMagazinePage()]);
-  const nav = buildNav(magazine.navLabel);
+  const [settings, treatments, magazine, facilities] = await Promise.all([getSettings(), getTreatments(), getMagazinePage(), getFacilitiesPage()]);
+  const nav = buildNav(magazine.navLabel, facilities.navLabel);
 
   return (
     <Providers>
@@ -38,7 +38,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         {children}
       </main>
       <Footer settings={settings} treatments={treatments} nav={nav} />
-      <MobileBar phone={settings.phone} whatsapp={settings.whatsapp} />
+      <MobileBar phone={settings.phone} whatsapp={settings.whatsapp} mapsUrl={settings.mapsUrl} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicJsonLd(settings)).replace(/</g, "\\u003c") }} />
     </Providers>
   );

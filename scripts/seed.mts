@@ -184,6 +184,18 @@ d.defaultMagazineCases.forEach((c, i) => {
     ...(treatmentSlug ? { treatment: { _type: "reference", _ref: treatmentId(treatmentSlug) } } : {}),
   });
 });
+docs.push({
+  _id: "facilitiesPage",
+  _type: "facilitiesPage",
+  ...d.defaultFacilities,
+  safetyBadges: typed("iconPoint", d.defaultFacilities.safetyBadges),
+  journey: typed("step", d.defaultFacilities.journey),
+  conditions: typed("iconPoint", d.defaultFacilities.conditions),
+  promises: typed("iconPoint", d.defaultFacilities.promises),
+});
+for (const { slug, ...rest } of d.defaultInstruments) {
+  docs.push({ _id: `instrument-${slug}`, _type: "instrument", ...rest, slug: { _type: "slug", current: slug } });
+}
 docs.push({ _id: "faqs", _type: "faqs", heading: d.defaultFaqs.heading, items: typed("qa", d.defaultFaqs.items) });
 
 /** Edited documents are kept; only their empty top-level fields are filled in. */

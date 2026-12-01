@@ -56,4 +56,10 @@ export const diaryCasesQuery = defineQuery(
   `{"total": count(*[_type == "diaryCase"]), "cases": *[_type == "diaryCase" && consent == true] | order(coalesce(order, 99) asc, _createdAt asc){..., "treatmentSlug": treatment->slug.current, "treatmentTitle": treatment->title, beforeImage${IMG}, afterImage${IMG}}}`,
 );
 
+export const facilitiesPageQuery = defineQuery(`*[_id == "facilitiesPage"][0]{..., image${IMG}, ${SEO}}`);
+
+export const instrumentsQuery = defineQuery(
+  `*[_type == "instrument" && defined(slug.current)] | order(coalesce(order, 99) asc, title asc){..., "slug": slug.current, photo${IMG}, video${VIDEO}}`,
+);
+
 export const faqsQuery = defineQuery(`*[_id == "faqs"][0]{heading, items}`);

@@ -2,6 +2,7 @@ import { UserIcon } from "@sanity/icons/User";
 import { ActivityIcon } from "@sanity/icons/Activity";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { BookIcon } from "@sanity/icons/Book";
+import { CogIcon } from "@sanity/icons/Cog";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { blogCategories, iconOptions } from "./options";
 
@@ -159,4 +160,45 @@ export const diaryCase = defineType({
   ],
   orderings: [{ title: "Position", name: "order", by: [{ field: "order", direction: "asc" }] }],
   preview: { select: { title: "title", subtitle: "patient", media: "afterImage" } },
+});
+
+export const instrumentArt = [
+  { title: "Intraoral scanner", value: "scanner" },
+  { title: "Digital X-ray", value: "xray" },
+  { title: "Root canal motor & apex locator", value: "rootcanal" },
+  { title: "Dental chair", value: "chair" },
+  { title: "Implant equipment", value: "implant" },
+  { title: "Dental lab network", value: "lab" },
+  { title: "Detection dye", value: "dye" },
+  { title: "Biopsy / microscope slide", value: "biopsy" },
+  { title: "Tooth polisher", value: "polisher" },
+  { title: "Autoclave & UV chamber", value: "sterilizer" },
+  { title: "Dental laser", value: "laser" },
+];
+
+export const instrument = defineType({
+  name: "instrument",
+  title: "Instrument / facility",
+  type: "document",
+  icon: CogIcon,
+  groups: [
+    { name: "main", title: "Facility", default: true },
+    { name: "visual", title: "Photo or drawing" },
+  ],
+  fields: [
+    defineField({ name: "title", type: "string", group: "main", validation: (r) => r.required().max(60) }),
+    defineField({ name: "slug", title: "Short name (address)", description: "Click Generate.", type: "slug", group: "main", options: { source: "title", maxLength: 50 }, validation: (r) => r.required() }),
+    defineField({ name: "brochureLine", title: "Line in the facilities list", description: "How it reads in the list at the top of the Facilities page, e.g. \"Digital (IOPA & OPG) X-ray with minimal radiation exposure\".", type: "string", group: "main" }),
+    defineField({ name: "tag", title: "Small label", description: "e.g. Crowns & bridges", type: "string", group: "main" }),
+    defineField({ name: "summary", title: "One-line explanation", type: "text", rows: 2, group: "main", validation: (r) => r.required().max(200) }),
+    defineField({ name: "detail", title: "How it works", type: "text", rows: 5, group: "main" }),
+    defineField({ name: "benefit", title: "What it means for the patient", type: "text", rows: 3, group: "main" }),
+    defineField({ name: "linkToSafety", title: "Add a link to Patient safety", type: "boolean", group: "main", initialValue: false }),
+    defineField({ name: "order", title: "Position in the list", description: "Smaller numbers come first.", type: "number", group: "main", initialValue: 10 }),
+    defineField({ name: "photo", title: "Photo (optional)", description: "If there is no photo, the drawing below is shown.", type: "photo", group: "visual" }),
+    defineField({ name: "video", title: "Short video (optional)", description: "Plays silently instead of the photo.", type: "videoClip", group: "visual" }),
+    defineField({ name: "art", title: "Drawing", type: "string", group: "visual", options: { list: instrumentArt } }),
+  ],
+  orderings: [{ title: "Position", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: { select: { title: "title", subtitle: "tag", media: "photo" } },
 });

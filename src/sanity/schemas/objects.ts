@@ -177,6 +177,18 @@ export const articleBody = defineType({
   ],
 });
 
+export const iconPoint = defineType({
+  name: "iconPoint",
+  title: "Point",
+  type: "object",
+  fields: [
+    defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "text", type: "text", rows: 3 }),
+    defineField({ name: "icon", type: "string", options: { list: iconOptions } }),
+  ],
+  preview: { select: { title: "title", subtitle: "text" } },
+});
+
 export const videoClip = defineType({
   name: "videoClip",
   title: "Video",
@@ -190,4 +202,4 @@ export const videoClip = defineType({
   preview: { select: { title: "name", subtitle: "caption", media: "poster" }, prepare: ({ title, subtitle, media }) => ({ title: title || "Video", subtitle, media }) },
 });
 
-export const objectTypes = [photo, richText, articleBody, seo, session, dayHours, step, qa, videoClip];
+export const objectTypes = [photo, richText, articleBody, seo, session, dayHours, step, qa, iconPoint, videoClip];
