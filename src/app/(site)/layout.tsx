@@ -10,6 +10,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MobileBar } from "@/components/layout/mobile-bar";
 import { ChatWidget } from "@/components/chat/chat-widget";
+import { SocialDock } from "@/components/layout/social-dock";
 import { NoticeBar } from "@/components/layout/notice-bar";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,6 +40,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         {children}
       </main>
       <Footer settings={settings} treatments={treatments} nav={nav} />
+      <SocialDock instagram={settings.instagram} facebook={settings.facebook} youtube={settings.youtube} />
       <MobileBar phone={settings.phone} whatsapp={settings.whatsapp} mapsUrl={settings.mapsUrl} />
       {chatbot.enabled !== false && process.env.GROQ_API_KEY && <ChatWidget bot={chatbot} phone={settings.phone} whatsapp={settings.whatsapp} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicJsonLd(settings)).replace(/</g, "\\u003c") }} />
