@@ -52,9 +52,9 @@ export const defaultSettings: Settings = {
   googleRating: 4.7,
   googleReviewCount: 180,
   googleReviewsUrl: "https://www.google.com/maps/search/?api=1&query=Agrawal+Dental+%26+Oral+Care+New+Minal+Residency+Bhopal",
-  instagram: null,
+  instagram: "https://www.instagram.com/agrawal_dental_and_oral_care",
   facebook: "https://www.facebook.com/dentalgumsandulcerspecialist/",
-  youtube: null,
+  youtube: "https://youtube.com/@agrawaldentaloralcareadoc",
   footerHeading: "Specialist care for every smile in the family.",
   footerHighlight: "smile",
   pageImages: {
